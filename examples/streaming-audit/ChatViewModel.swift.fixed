@@ -1,0 +1,123 @@
+// ChatViewModel.swift.fixed — REFERENCE post-fix version.
+// NOT loaded by the dogfood sample; for human comparison only.
+// Apply this file over ChatViewModel.swift to resolve the audit findings.
+
+import Foundation
+import Combine
+
+public struct AssistantEvent: Decodable {
+    public let messageId: String
+    public let textBlock: TextBlock
+    public let isComplete: Bool
+}
+
+public struct TextBlock: Decodable {
+    public let text: String
+    public let index: Int
+}
+
+public struct ChatMessage: Identifiable {
+    public let id: String
+    public var text: String
+    public var isStreaming: Bool
+    public var updatedAt: Date
+
+    public init(id: String, text: String = "", isStreaming: Bool = true) {
+        self.id = id
+        self.text = text
+        self.isStreaming = isStreaming
+        self.updatedAt = Date()
+    }
+}
+
+@MainActor
+public final class ChatViewModel: ObservableObject {
+
+    @Published public private(set) var messages: [ChatMessage] = []
+    @Published public private(set) var isConnected: Bool = false
+
+    private var lastProcessedMessageIndex: Int = 0
+    private var cancellables = Set<AnyCancellable>()
+    private let sseClient: StreamingClient
+
+    public init(sseClient: StreamingClient) {
+        self.sseClient = sseClient
+        bindEventStream()
+    }
+
+    private func bindEventStream() {
+        sseClient.assistantEvents
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] event in
+                self?.handleAssistantMessage(event)
+            }
+            .store(in: &cancellables)
+
+        sseClient.streamEnd
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] messageId in
+                self?.handleStreamEnd(messageId: messageId)
+            }
+            .store(in: &cancellables)
+
+        sseClient.connectionState
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] connected in
+                self?.isConnected = connected
+            }
+            .store(in: &cancellables)
+    }
+
+    // FIXED: textBlock.text is authoritative. Assign, do not append.
+    private func handleAssistantMessage(_ event: AssistantEvent) {
+        guard event.textBlock.index >= lastProcessedMessageIndex else {
+            return
+        }
+        lastProcessedMessageIndex = event.textBlock.index
+
+        if let idx = messages.firstIndex(where: { $0.id == event.messageId }) {
+            // FIX 1: assignment preserves the server's accumulated view.
+            messages[idx].text = event.textBlock.text
+            messages[idx].updatedAt = Date()
+            messages[idx].isStreaming = !event.isComplete
+        } else {
+            var fresh = ChatMessage(id: event.messageId, text: "", isStreaming: !event.isComplete)
+            // FIX 1 (also on new-message path): assign the authoritative text.
+            fresh.text = event.textBlock.text
+            messages.append(fresh)
+        }
+    }
+
+    // FIXED: do NOT reset lastProcessedMessageIndex on stream-end.
+    // Completion does not mean the buffer should be replayed.
+    private func handleStreamEnd(messageId: String) {
+        if let idx = messages.firstIndex(where: { $0.id == messageId }) {
+            messages[idx].isStreaming = false
+            messages[idx].updatedAt = Date()
+        }
+        // FIX 2: leave lastProcessedMessageIndex alone. Subsequent messages
+        // continue monotonically from the last-observed event index.
+    }
+
+    public func send(prompt: String) async {
+        let userMessage = ChatMessage(id: UUID().uuidString, text: prompt, isStreaming: false)
+        messages.append(userMessage)
+        do {
+            try await sseClient.send(prompt: prompt)
+        } catch {
+            handleError(error)
+        }
+    }
+
+    private func handleError(_ error: Error) {
+        let errMsg = ChatMessage(id: UUID().uuidString, text: "Error: \(error.localizedDescription)", isStreaming: false)
+        messages.append(errMsg)
+    }
+}
+
+public protocol StreamingClient {
+    var assistantEvents: AnyPublisher<AssistantEvent, Never> { get }
+    var streamEnd: AnyPublisher<String, Never> { get }
+    var connectionState: AnyPublisher<Bool, Never> { get }
+    func send(prompt: String) async throws
+}
