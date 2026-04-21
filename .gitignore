@@ -25,3 +25,6 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# OMC session artifacts (not plugin code)
+.omc/

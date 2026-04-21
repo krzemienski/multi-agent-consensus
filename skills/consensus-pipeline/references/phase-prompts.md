@@ -12,7 +12,7 @@ Three placeholders, case-sensitive:
 | Placeholder | Value at invocation time |
 |---|---|
 | `{role}` | The role's `title` field — e.g., `"Lead (Architecture & Consistency Specialist)"`, `"Alpha (Code & Logic Specialist)"`, `"Bravo (Systems & Functional Specialist)"` — sourced from `src/consensus/roles.py`. |
-| `{target}` | The `--target` path, absolute. `/Users/nick/project` not `./project`. |
+| `{target}` | The `--target` path, absolute. `/absolute/path/to/project` not `./project`. |
 | `{phase}` | The phase name — e.g., `"audit"`. Used only by the fallback template. |
 
 The skill MUST interpolate these before passing the prompt to the Task invocation.
