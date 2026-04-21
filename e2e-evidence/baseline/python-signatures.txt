@@ -1,0 +1,28 @@
+src/consensus/cli.py:22:def setup_logging(verbose: bool) -> None:
+src/consensus/cli.py:35:def cli(ctx: click.Context, verbose: bool) -> None:
+src/consensus/cli.py:56:def run(
+src/consensus/cli.py:109:def validate(ctx: click.Context, target: Path, config: Path | None, phase: str) -> None:
+src/consensus/cli.py:158:def report(
+src/consensus/cli.py:189:def roles(ctx: click.Context) -> None:
+src/consensus/cli.py:204:def show_config(ctx: click.Context, config: Path | None) -> None:
+src/consensus/config.py:16:class AgentConfig:
+src/consensus/config.py:25:class ConsensusConfig:
+src/consensus/evidence.py:21:class EvidenceCollector:
+src/consensus/gate.py:37:def run_agent_validation(
+src/consensus/gate.py:109:def parse_vote_response(role: Role, raw_response: str, duration: float) -> Vote:
+src/consensus/gate.py:158:def run_gate_check(
+src/consensus/gate.py:277:def run_gate_with_fix_cycles(
+src/consensus/models.py:16:class Role(str, enum.Enum):
+src/consensus/models.py:30:class VoteOutcome(str, enum.Enum):
+src/consensus/models.py:37:class PhaseStatus(str, enum.Enum):
+src/consensus/models.py:48:class EvidenceType(str, enum.Enum):
+src/consensus/models.py:61:class Vote(BaseModel):
+src/consensus/models.py:94:class Evidence(BaseModel):
+src/consensus/models.py:123:class GateResult(BaseModel):
+src/consensus/models.py:193:class Phase(BaseModel):
+src/consensus/models.py:238:class PipelineState(BaseModel):
+src/consensus/orchestrator.py:31:class PipelineOrchestrator:
+src/consensus/roles.py:16:class RoleDefinition:
+src/consensus/roles.py:236:def get_role_definition(role: Role) -> RoleDefinition:
+src/consensus/roles.py:251:def get_all_roles() -> list[RoleDefinition]:
+src/consensus/roles.py:256:def format_role_summary() -> str:

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "target": "./examples/streaming-audit",
+  "phases": ["audit", "verify"],
+  "current_phase": "verify",
+  "current_gate": 3,
+  "fix_cycle_count": 0,
+  "max_fix_cycles": 3,
+  "gate_results": {
+    "audit:1": {
+      "result": "FAIL",
+      "failing_roles": ["lead", "alpha", "bravo"],
+      "votes": {
+        "lead": "FAIL",
+        "alpha": "FAIL",
+        "bravo": "FAIL"
+      },
+      "vote_files": {
+        "lead": ".consensus/evidence/audit/lead/gate-1-vote.json",
+        "alpha": ".consensus/evidence/audit/alpha/gate-1-vote.json",
+        "bravo": ".consensus/evidence/audit/bravo/gate-1-vote.json"
+      },
+      "verdict_file": ".consensus/evidence/audit/gate-1-verdict.json"
+    },
+    "audit:2": {
+      "result": "PASS",
+      "failing_roles": [],
+      "votes": {
+        "lead": "PASS",
+        "alpha": "PASS",
+        "bravo": "PASS"
+      },
+      "vote_files": {
+        "lead": ".consensus/evidence/audit/lead/gate-2-vote.json",
+        "alpha": ".consensus/evidence/audit/alpha/gate-2-vote.json",
+        "bravo": ".consensus/evidence/audit/bravo/gate-2-vote.json"
+      },
+      "verdict_file": ".consensus/evidence/audit/gate-2-verdict.json",
+      "fix_cycle_count": 1
+    }
+  },
+  "phase_status": {
+    "audit": "passed",
+    "verify": "pending"
+  },
+  "status": "in_progress",
+  "updated_at": "2026-04-21T14:47:30Z",
+  "notes": "Audit gate-2 UNANIMOUS PASS after fix-cycle 1 of 3 (ChatViewModel.swift fix applied externally: lines 109, 118 += -> =; line 141 LPMI reset removed). Advancing to verify phase, gate 3."
+}

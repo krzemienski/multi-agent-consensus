@@ -1,0 +1,22 @@
+{
+  "role": "bravo",
+  "outcome": "PASS",
+  "reasoning": "Both runtime-affecting bugs are fixed in the live ChatViewModel.swift. Line 109 uses assignment (=) so each authoritative snapshot overwrites rather than appends, eliminating the 'Four.Four.' duplication. Line 141 no longer resets lastProcessedMessageIndex to 0, so the replay-guard at line 98 correctly blocks re-dispatch of already-rendered events on reconnect. No resource leaks, cancellation, or ordering issues found.",
+  "findings": [
+    "ChatViewModel.swift:109 — messages[idx].text = event.textBlock.text (assignment, not +=). Fix confirmed: successive snapshots overwrite correctly; 'Four.' renders as 'Four.' not 'Four.Four.'",
+    "ChatViewModel.swift:118 — fresh.text = event.textBlock.text (assignment). Fix confirmed: first event for a new messageId initialises correctly.",
+    "ChatViewModel.swift:141 — lastProcessedMessageIndex NOT reset to 0 in handleStreamEnd. Fix confirmed: replay guard at line 98 retains its value across stream-end boundaries, preventing full-buffer replay on reconnect.",
+    "ChatViewModel.swift:57 — cancellables stored as Set<AnyCancellable> on the view model; all sinks use [weak self]; no retain cycle or subscription leak detected.",
+    "ChatViewModel.swift:98 — guard uses >= (not >); equal-index events are dropped, consistent with idempotent snapshot semantics. Correct.",
+    "Diff between ChatViewModel.swift and ChatViewModel.swift.fixed returned no output — files are byte-for-byte identical, confirming the fix is fully applied."
+  ],
+  "evidence_paths": [
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:141",
+    "ChatViewModel.swift:98",
+    "ChatViewModel.swift:57"
+  ],
+  "duration_seconds": 62,
+  "voted_at": "2026-04-21T10:26:00Z"
+}

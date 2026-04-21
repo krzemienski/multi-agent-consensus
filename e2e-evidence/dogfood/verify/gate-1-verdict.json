@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "phase_name": "verify",
+  "gate_number": 1,
+  "votes": [
+    {
+      "role": "lead",
+      "outcome": "PASS",
+      "reasoning": "The post-fix ChatViewModel.swift is architecturally coherent and ships cleanly. Both snapshot-semantic assignments (lines 109, 118) honor the AssistantEvent/TextBlock contract declared at lines 13-26 (textBlock.text is AUTHORITATIVE/SNAPSHOT). The lastProcessedMessageIndex invariant documented at lines 52-55 now holds across the full stream lifecycle — start, deltas, end, and reconnect — because the buffer-replay reset is removed (line 141 is comment-only). All mutation sites remain inside @MainActor-safe sink closures bound in bindEventStream(), so the StreamingClient protocol contract (lines 165-170) is satisfied across all three publishers with no thread-safety regressions.",
+      "findings": [
+        "ChatViewModel.swift:109 — `messages[idx].text = event.textBlock.text` correctly assigns the authoritative snapshot; matches .fixed reference byte-for-byte",
+        "ChatViewModel.swift:118 — `fresh.text = event.textBlock.text` closes the latent second-chunk regression on the fresh-message path (bug only surfaced after first delta)",
+        "ChatViewModel.swift:141 — index reset removed; lastProcessedMessageIndex now monotonically preserved, closing the SSE-buffer replay vector on reconnect",
+        "ChatViewModel.swift:98-102 — monotonic guard (`event.textBlock.index >= lastProcessedMessageIndex`) remains consistent with removed reset; no call path in this file contradicts the invariant",
+        "ChatViewModel.swift:68-87 — all three StreamingClient publishers (assistantEvents, streamEnd, connectionState) routed through DispatchQueue.main, consistent with @MainActor class annotation; no threading regression",
+        "ChatViewModel.swift:147-160 — send()/handleError() paths do not mutate lastProcessedMessageIndex and use independent UUIDs for user/error messages, so no collision with server-assigned messageIds",
+        "Live file and ChatViewModel.swift.fixed are semantically identical in the fix regions (lines 90-142); no drift between reference and applied fix"
+      ],
+      "evidence_paths": [
+        "examples/streaming-audit/ChatViewModel.swift:109",
+        "examples/streaming-audit/ChatViewModel.swift:118",
+        "examples/streaming-audit/ChatViewModel.swift:141",
+        "examples/streaming-audit/ChatViewModel.swift:98",
+        "examples/streaming-audit/ChatViewModel.swift:46",
+        "examples/streaming-audit/ChatViewModel.swift:68",
+        "examples/streaming-audit/ChatViewModel.swift:165",
+        "examples/streaming-audit/ChatViewModel.swift.fixed:109"
+      ],
+      "duration_seconds": 180,
+      "voted_at": "2026-04-21T14:30:00Z"
+    },
+    {
+      "role": "alpha",
+      "outcome": "PASS",
+      "reasoning": "Full line-by-line re-read of the live ChatViewModel.swift confirms both seeded bugs are correctly fixed. Line 109 uses assignment (=) not append (+=), correctly applying the authoritative snapshot semantics of textBlock.text. Line 118 applies the same assignment for new-message initialization. handleStreamEnd (lines 131-142) contains no reset of lastProcessedMessageIndex — the index is preserved across stream boundaries, preventing buffer replay. No additional defects found: guard boundary at line 98 uses correct >= semantics, all Combine publishers use [weak self] with .receive(on: DispatchQueue.main), and the StreamingClient protocol contract is fully honored. Live file is byte-for-byte identical to ChatViewModel.swift.fixed.",
+      "findings": [
+        "ChatViewModel.swift:109 — messages[idx].text = event.textBlock.text uses = (assignment). Correct: textBlock.text is an authoritative accumulated snapshot. Bug 1 fixed.",
+        "ChatViewModel.swift:118 — fresh.text = event.textBlock.text uses = (assignment) for new-message initialization path. Bug 1 fix correctly applied to both branches.",
+        "ChatViewModel.swift:131-142 — handleStreamEnd contains no assignment to lastProcessedMessageIndex. Index preserved across stream-end calls. Bug 2 fixed.",
+        "ChatViewModel.swift:98 — guard uses >= operator: drops only strictly lower indices, passes events at equal index. Correct boundary: initial state is 0, first event with index 0 passes through. No off-by-one error.",
+        "ChatViewModel.swift:102 — lastProcessedMessageIndex = event.textBlock.index uses = (assignment), not +=. Correct state advancement.",
+        "ChatViewModel.swift:67-88 — All three Combine sinks use [weak self] and .receive(on: DispatchQueue.main). No retain cycles, no @MainActor violations.",
+        "ChatViewModel.swift:165-170 — StreamingClient protocol: AnyPublisher<String, Never> for streamEnd matches messageId usage in handleStreamEnd. No API contract violation.",
+        "Live ChatViewModel.swift is byte-for-byte identical to ChatViewModel.swift.fixed — fix is fully and correctly applied."
+      ],
+      "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:131-142",
+        "ChatViewModel.swift:98",
+        "ChatViewModel.swift:102",
+        "ChatViewModel.swift:67-88",
+        "ChatViewModel.swift:165-170"
+      ],
+      "duration_seconds": 120,
+      "voted_at": "2026-04-21T14:30:00Z"
+    },
+    {
+      "role": "bravo",
+      "outcome": "PASS",
+      "reasoning": "Swift frontend parse succeeded with exit 0 (no syntax errors). Functional simulation of all three scenarios confirms: Scenario A — 'Four.' renders as 'Four.' not 'Four.Four.' because the assignment operator (=) is used at ChatViewModel.swift:109 and :118; Scenario B — replay guard holds after stream-end because lastProcessedMessageIndex is never reset to 0 inside handleStreamEnd (only appears in a comment at line 5 and initial declaration at line 55); Scenario C — sequential messages with ascending indices render independently without interference. One architectural note documented: the global lastProcessedMessageIndex across messageIds could drop index-1 events for a new message if a prior message consumed index 1, but this is pre-existing design behaviour not introduced by the fix, and the simulation confirms the current code handles this correctly when the SSE server assigns strictly increasing global indices.",
+      "findings": [
+        "ChatViewModel.swift:109 — `messages[idx].text = event.textBlock.text` (assignment, not +=): CORRECT",
+        "ChatViewModel.swift:118 — `fresh.text = event.textBlock.text` (assignment, not +=): CORRECT",
+        "ChatViewModel.swift handleStreamEnd (lines 131-142) — no `lastProcessedMessageIndex = 0` reset: CORRECT",
+        "grep '+= event.textBlock.text' → 0 matches: append bug fully eliminated",
+        "swift -frontend -parse ChatViewModel.swift → exit 0, no syntax errors",
+        "Python functional simulation: Scenario A 'Four.Four.' duplication eliminated — PASS",
+        "Python functional simulation: Scenario B replay guard holds across stream-end+reconnect — PASS",
+        "Python functional simulation: Scenario C sequential multi-message flow renders correctly — PASS",
+        "diff ChatViewModel.swift ChatViewModel.swift.fixed → exit 0, files are identical",
+        "Architectural note: global lastProcessedMessageIndex is shared across messageIds; if SSE server resets per-message indices to 1, new messages could be silently dropped — pre-existing design constraint, not a regression from this fix"
+      ],
+      "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:131-142",
+        "command: swift -frontend -parse ChatViewModel.swift → EXIT:0",
+        "command: grep '+= event.textBlock.text' → 0 matches",
+        "command: diff ChatViewModel.swift ChatViewModel.swift.fixed → EXIT:0 (identical)",
+        "command: python3 functional simulation → all 3 scenarios PASS, EXIT:0"
+      ],
+      "duration_seconds": 42,
+      "voted_at": "2026-04-21T14:31:00Z"
+    }
+  ],
+  "unanimous_pass": true,
+  "evidence": [],
+  "fix_cycle_count": 0,
+  "checked_at": "2026-04-21T14:34:13Z",
+  "failing_roles": [],
+  "findings": []
+}

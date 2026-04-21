@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "multi-agent-consensus"
-version = "0.1.0"
+version = "0.2.0"
 description = "Framework for 3-agent consensus validation with hard gates for Claude Code"
 readme = "README.md"
 license = {text = "MIT"}

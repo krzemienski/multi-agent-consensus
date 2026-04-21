@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "phase_name": "audit",
+  "gate_number": 1,
+  "votes": [
+    {
+      "role": "lead",
+      "outcome": "PASS",
+      "reasoning": "The fix applied at lines 109, 118, and 141 correctly honors the two architectural invariants documented in the file: (1) textBlock.text is an authoritative accumulated snapshot (assign, not append), and (2) lastProcessedMessageIndex must be preserved across stream-ends. Cross-component contracts (AssistantEvent snapshot semantics, StreamingClient protocol, @MainActor threading with DispatchQueue.main receivers, monotonic index guard) are all consistent and no regressions were introduced.",
+      "findings": [],
+      "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:141",
+        "ChatViewModel.swift:13-14",
+        "ChatViewModel.swift:22-23",
+        "ChatViewModel.swift:52-54",
+        "ChatViewModel.swift:98-102",
+        "ChatViewModel.swift:127-130",
+        "ChatViewModel.swift:165-170"
+      ],
+      "duration_seconds": 45,
+      "voted_at": "2026-04-21T10:25:00Z"
+    },
+    {
+      "role": "alpha",
+      "outcome": "PASS",
+      "reasoning": "Line-by-line audit of the live ChatViewModel.swift confirms both bugs from the broken version are corrected. Line 109 uses assignment (=) not append (+=), correctly applying authoritative snapshots. The handleStreamEnd function at lines 131-141 no longer resets lastProcessedMessageIndex to 0, preserving the replay guard across stream boundaries. No other logic errors, operator mistakes, off-by-one conditions, or API contract violations found.",
+      "findings": [
+        "ChatViewModel.swift:109 — messages[idx].text = event.textBlock.text uses = (assignment). Correct: textBlock.text is an authoritative accumulated snapshot, not a delta. Fix confirmed.",
+        "ChatViewModel.swift:118 — fresh.text = event.textBlock.text uses = (assignment) for new message initialization. Correct.",
+        "ChatViewModel.swift:141 — handleStreamEnd does NOT reset lastProcessedMessageIndex to 0. Index is preserved across stream-end calls, preventing full-buffer replay on reconnect. Fix confirmed.",
+        "ChatViewModel.swift:98 — guard uses >= operator: events with index strictly less than lastProcessedMessageIndex are dropped. Events at equal index pass through; since textBlock.text is idempotent (same snapshot), re-delivery of same index has no visible effect. Correct boundary semantics.",
+        "ChatViewModel.swift:57 — cancellables: Set<AnyCancellable> with [weak self] captures in all three sink closures. No retain cycle detected.",
+        "Live file is byte-for-byte identical to ChatViewModel.swift.fixed — the fix is fully and correctly applied.",
+        "Header comment at line 6 reads 'THIS IS .fixed' confirming the live file is the post-fix artifact."
+      ],
+      "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:131-141",
+        "ChatViewModel.swift:98",
+        "ChatViewModel.swift:57"
+      ],
+      "duration_seconds": 95,
+      "voted_at": "2026-04-21T10:28:00Z"
+    },
+    {
+      "role": "bravo",
+      "outcome": "PASS",
+      "reasoning": "Both runtime-affecting bugs are fixed in the live ChatViewModel.swift. Line 109 uses assignment (=) so each authoritative snapshot overwrites rather than appends, eliminating the 'Four.Four.' duplication. Line 141 no longer resets lastProcessedMessageIndex to 0, so the replay-guard at line 98 correctly blocks re-dispatch of already-rendered events on reconnect. No resource leaks, cancellation, or ordering issues found.",
+      "findings": [
+        "ChatViewModel.swift:109 — messages[idx].text = event.textBlock.text (assignment, not +=). Fix confirmed: successive snapshots overwrite correctly; 'Four.' renders as 'Four.' not 'Four.Four.'",
+        "ChatViewModel.swift:118 — fresh.text = event.textBlock.text (assignment). Fix confirmed: first event for a new messageId initialises correctly.",
+        "ChatViewModel.swift:141 — lastProcessedMessageIndex NOT reset to 0 in handleStreamEnd. Fix confirmed: replay guard at line 98 retains its value across stream-end boundaries, preventing full-buffer replay on reconnect.",
+        "ChatViewModel.swift:57 — cancellables stored as Set<AnyCancellable> on the view model; all sinks use [weak self]; no retain cycle or subscription leak detected.",
+        "ChatViewModel.swift:98 — guard uses >= (not >); equal-index events are dropped, consistent with idempotent snapshot semantics. Correct.",
+        "Diff between ChatViewModel.swift and ChatViewModel.swift.fixed returned no output — files are byte-for-byte identical, confirming the fix is fully applied."
+      ],
+      "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:141",
+        "ChatViewModel.swift:98",
+        "ChatViewModel.swift:57"
+      ],
+      "duration_seconds": 62,
+      "voted_at": "2026-04-21T10:26:00Z"
+    }
+  ],
+  "unanimous_pass": true,
+  "evidence": [],
+  "fix_cycle_count": 0,
+  "checked_at": "2026-04-21T14:28:14Z",
+  "failing_roles": [],
+  "findings": []
+}

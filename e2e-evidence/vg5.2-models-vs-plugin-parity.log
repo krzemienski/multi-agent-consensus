@@ -1,0 +1,29 @@
+=== Python models.py fields (per BaseModel class) ===
+  Evidence: ['collected_at', 'content', 'evidence_type', 'file_path', 'phase_name', 'role', 'title']
+  GateResult: ['checked_at', 'evidence', 'fix_cycle_count', 'gate_number', 'phase_name', 'unanimous_pass', 'votes']
+  Phase: ['completed_at', 'description', 'gate_results', 'max_fix_cycles', 'name', 'prompt_template', 'started_at', 'status']
+  PipelineState: ['completed_at', 'current_phase_index', 'phases', 'started_at', 'target_path']
+  Vote: ['duration_seconds', 'evidence_paths', 'findings', 'outcome', 'reasoning', 'role', 'voted_at']
+
+=== Plugin-emitted verdict + vote field sets ===
+  audit-post-fix: ['checked_at', 'evidence', 'failing_roles', 'findings', 'fix_cycle_count', 'gate_number', 'phase_name', 'schema_version', 'unanimous_pass', 'votes']
+  audit-post-fix_vote: ['duration_seconds', 'evidence_paths', 'findings', 'outcome', 'reasoning', 'role', 'voted_at']
+  audit-pre-fix: ['checked_at', 'evidence', 'failing_roles', 'findings', 'fix_cycle_count', 'gate_number', 'phase_name', 'schema_version', 'unanimous_pass', 'votes']
+  audit-pre-fix_vote: ['duration_seconds', 'evidence_paths', 'findings', 'outcome', 'reasoning', 'role', 'voted_at']
+
+=== Parity analysis ===
+py GateResult fields: ['checked_at', 'evidence', 'fix_cycle_count', 'gate_number', 'phase_name', 'unanimous_pass', 'votes']
+plug verdict fields (minus schema_version): ['checked_at', 'evidence', 'failing_roles', 'findings', 'fix_cycle_count', 'gate_number', 'phase_name', 'unanimous_pass', 'votes']
+  missing in plugin: []
+  extra in plugin: ['failing_roles', 'findings']
+
+py Vote fields: ['duration_seconds', 'evidence_paths', 'findings', 'outcome', 'reasoning', 'role', 'voted_at']
+plug vote fields (minus schema_version): ['duration_seconds', 'evidence_paths', 'findings', 'outcome', 'reasoning', 'role', 'voted_at']
+  missing in plugin: []
+  extra in plugin: []
+
+STRICT_PARITY (plugin ⊇ py): True
+  core verdict fields missing in plugin: []
+  core vote fields missing in plugin: []
+CORE_PARITY (plugin emits all core py fields): True
+RESULT: VG-5.2 PASS — plugin emits all core Python models.py fields; any plugin-only additions are additive per NN-6 schema_version pattern.

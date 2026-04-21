@@ -1,0 +1,29 @@
+{
+  "agents": {
+    "alpha": {
+      "model": "sonnet",
+      "timeout_seconds": 300
+    },
+    "bravo": {
+      "model": "sonnet",
+      "timeout_seconds": 300
+    },
+    "lead": {
+      "model": "opus",
+      "timeout_seconds": 300
+    }
+  },
+  "gate": {
+    "require_evidence": true,
+    "require_unanimous": true
+  },
+  "pipeline": {
+    "max_fix_cycles": 3,
+    "parallel_agents": true,
+    "phases": [
+      "explore",
+      "audit"
+    ]
+  },
+  "schema_version": 1
+}

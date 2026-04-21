@@ -1,0 +1,17 @@
+{
+  "name": "multi-agent-consensus",
+  "version": "0.2.0",
+  "description": "3-agent unanimous consensus validation with hard gates for Claude Code. Maps Lead/Alpha/Bravo roles to CC subagents, enforces unanimity at phase transitions, persists evidence per phase+role.",
+  "author": {
+    "name": "Nick Krzemienski",
+    "email": "nick@krzemienski.com"
+  },
+  "homepage": "https://github.com/krzemienski/multi-agent-consensus",
+  "repository": "https://github.com/krzemienski/multi-agent-consensus",
+  "license": "MIT",
+  "keywords": ["consensus", "validation", "multi-agent", "quality-assurance", "gates", "phase-pipeline"],
+  "requires": {
+    "external_tools": ["claude", "bash", "jq"],
+    "notes": "claude CLI for agent dispatch (subagent Task tool requires it); bash 4+ for scripts/; jq for vote/verdict JSON manipulation in gate-check.sh and merge-votes.sh"
+  }
+}

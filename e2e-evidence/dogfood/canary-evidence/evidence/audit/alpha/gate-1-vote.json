@@ -1,0 +1,20 @@
+{
+  "role": "alpha",
+  "outcome": "FAIL",
+  "reasoning": "Two confirmed logic bugs found via line-by-line audit. Line 109 uses += to accumulate into a field that already holds the full prior text, while TextBlock.text is an authoritative snapshot (not a delta), causing visible text doubling on every chunk after the first. Line 141 resets lastProcessedMessageIndex to 0 at stream-end, destroying the replay guard so the next subscribe cycle re-dispatches every already-rendered SSE event. Both bugs are confirmed by diff against ChatViewModel.swift.fixed.",
+  "findings": [
+    "ChatViewModel.swift:109 — `messages[idx].text += event.textBlock.text` uses += but TextBlock.text is a full accumulated snapshot (documented at lines 22-26), not a delta; second chunk yields 'chunk1' + 'chunk1+chunk2' = doubled text. Fix: `messages[idx].text = event.textBlock.text`",
+    "ChatViewModel.swift:118 — `fresh.text += event.textBlock.text` same wrong operator in the new-message branch; benign on first event (appends to empty string) but wrong contract — same bug, latent",
+    "ChatViewModel.swift:141 — `self.lastProcessedMessageIndex = 0` resets replay guard to 0 at stream-end; guard at line 98 uses >= so all prior events (index >= 0) pass through on next subscribe cycle, causing full SSE buffer replay",
+    "ChatViewModel.swift:98 — guard uses `>=` not `>`; same-index duplicate deliveries pass through the guard, compounding Bug 3 when the index is reset to 0"
+  ],
+  "evidence_paths": [
+    "ChatViewModel.swift:22-26",
+    "ChatViewModel.swift:98",
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:141"
+  ],
+  "duration_seconds": 45,
+  "voted_at": "2026-04-21T10:18:00Z"
+}

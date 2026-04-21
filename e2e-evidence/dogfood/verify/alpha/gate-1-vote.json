@@ -1,0 +1,26 @@
+{
+  "role": "alpha",
+  "outcome": "PASS",
+  "reasoning": "Full line-by-line re-read of the live ChatViewModel.swift confirms both seeded bugs are correctly fixed. Line 109 uses assignment (=) not append (+=), correctly applying the authoritative snapshot semantics of textBlock.text. Line 118 applies the same assignment for new-message initialization. handleStreamEnd (lines 131-142) contains no reset of lastProcessedMessageIndex — the index is preserved across stream boundaries, preventing buffer replay. No additional defects found: guard boundary at line 98 uses correct >= semantics, all Combine publishers use [weak self] with .receive(on: DispatchQueue.main), and the StreamingClient protocol contract is fully honored. Live file is byte-for-byte identical to ChatViewModel.swift.fixed.",
+  "findings": [
+    "ChatViewModel.swift:109 — messages[idx].text = event.textBlock.text uses = (assignment). Correct: textBlock.text is an authoritative accumulated snapshot. Bug 1 fixed.",
+    "ChatViewModel.swift:118 — fresh.text = event.textBlock.text uses = (assignment) for new-message initialization path. Bug 1 fix correctly applied to both branches.",
+    "ChatViewModel.swift:131-142 — handleStreamEnd contains no assignment to lastProcessedMessageIndex. Index preserved across stream-end calls. Bug 2 fixed.",
+    "ChatViewModel.swift:98 — guard uses >= operator: drops only strictly lower indices, passes events at equal index. Correct boundary: initial state is 0, first event with index 0 passes through. No off-by-one error.",
+    "ChatViewModel.swift:102 — lastProcessedMessageIndex = event.textBlock.index uses = (assignment), not +=. Correct state advancement.",
+    "ChatViewModel.swift:67-88 — All three Combine sinks use [weak self] and .receive(on: DispatchQueue.main). No retain cycles, no @MainActor violations.",
+    "ChatViewModel.swift:165-170 — StreamingClient protocol: AnyPublisher<String, Never> for streamEnd matches messageId usage in handleStreamEnd. No API contract violation.",
+    "Live ChatViewModel.swift is byte-for-byte identical to ChatViewModel.swift.fixed — fix is fully and correctly applied."
+  ],
+  "evidence_paths": [
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:131-142",
+    "ChatViewModel.swift:98",
+    "ChatViewModel.swift:102",
+    "ChatViewModel.swift:67-88",
+    "ChatViewModel.swift:165-170"
+  ],
+  "duration_seconds": 120,
+  "voted_at": "2026-04-21T14:30:00Z"
+}

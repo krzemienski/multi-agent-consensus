@@ -1,0 +1,17 @@
+{
+  "description": "Consensus pipeline advisory gate enforcement — fires on SubagentStop and surfaces gate state if a consensus gate is currently closed.",
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/skills/consensus-pipeline/scripts/gate-check.sh --advisory",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -19,9 +19,15 @@ env/
 *.swp
 *.swo
 
-# Consensus runtime artifacts
+# Consensus runtime artifacts (per-run evidence + state; teams may choose to commit)
 .consensus/
+# Per-project plugin config (YAML frontmatter with model/timeout/phase overrides)
+.claude/consensus.local.md
 
 # OS
 .DS_Store
 Thumbs.db
+
+# OMC session artifacts (not plugin code)
+.omc/
+.specs/scratchpad/

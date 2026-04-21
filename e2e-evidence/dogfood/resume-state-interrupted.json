@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "target": "./examples/streaming-audit",
+  "phases": ["audit", "verify"],
+  "current_phase": "audit",
+  "current_gate": 1,
+  "fix_cycle_count": 0,
+  "max_fix_cycles": 3,
+  "gate_results": {
+    "audit:1": {
+      "result": "FAIL",
+      "failing_roles": ["lead", "alpha", "bravo"],
+      "votes": {
+        "lead": "FAIL",
+        "alpha": "FAIL",
+        "bravo": "FAIL"
+      },
+      "vote_files": {
+        "lead": ".consensus/evidence/audit/lead/gate-1-vote.json",
+        "alpha": ".consensus/evidence/audit/alpha/gate-1-vote.json",
+        "bravo": ".consensus/evidence/audit/bravo/gate-1-vote.json"
+      }
+    }
+  },
+  "status": "awaiting_fix",
+  "updated_at": "2026-04-21T10:36:30Z",
+  "notes": "Audit gate-1 unanimous FAIL (3/3). Pipeline paused at fix-cycle boundary per user instruction (PAUSE_FOR_RESUME_TEST). No fix applied. Resume via /consensus-run --resume --target ./examples/streaming-audit."
+}

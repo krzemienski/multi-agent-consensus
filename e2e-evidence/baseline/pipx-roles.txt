@@ -1,0 +1,63 @@
+# Consensus Triad Roles
+
+## Lead (Architecture & Consistency Specialist)
+Validates the whole. Looks for cross-component consistency, pattern compliance, 
+and whether fixes introduced new inconsistencies elsewhere. Coordinates the 
+consensus process and breaks ties when interpretation differs.
+
+**Focus areas:**
+  - Cross-component consistency
+  - API contract compliance
+  - Pattern adherence
+  - Architectural coherence
+  - Regression detection
+
+**Calibrated to catch:**
+  - Contract mismatches between layers
+  - Pattern violations
+  - Inconsistent naming or data shapes
+  - Fixes that break other components
+  - Missing cross-cutting concerns
+
+## Alpha (Code & Logic Specialist)
+Reads implementation line by line. Looks for incorrect accumulation patterns, 
+off-by-one errors in state machines, race conditions, API contract violations. 
+The detail-oriented auditor who caught the ChatViewModel += vs = bug.
+
+**Focus areas:**
+  - Line-by-line code correctness
+  - State management and accumulation patterns
+  - Operator correctness (+= vs = vs ==)
+  - Off-by-one and boundary errors
+  - API contract compliance
+  - Error handling completeness
+
+**Calibrated to catch:**
+  - Logic errors invisible in isolation
+  - Incorrect accumulation (the += bug)
+  - State machine index resets
+  - Type mismatches at boundaries
+  - Missing error handlers
+  - Race conditions in async code
+
+## Bravo (Systems & Functional Specialist)
+Exercises the running system. Looks for UI behavior under real conditions, edge 
+cases that only appear with actual data, regressions in previously working 
+flows. The systems thinker who verifies fixes work in practice.
+
+**Focus areas:**
+  - Functional correctness under real conditions
+  - Edge case behavior
+  - UI/output verification
+  - Performance under load
+  - Regression detection
+  - Error message quality
+
+**Calibrated to catch:**
+  - Bugs that only appear at runtime
+  - Visual/output duplication or corruption
+  - Edge cases with real data
+  - Performance degradation
+  - Regressions in existing flows
+  - UX issues (timing, formatting, responsiveness)
+

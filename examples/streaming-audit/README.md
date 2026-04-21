@@ -22,9 +22,40 @@ Result: "Four" rendered as "Four.Four." during streaming.
 
 ## Running This Example
 
+Via the plugin (CC v2.1.116+, dev-mode):
+
+```bash
+claude -p --plugin-dir /path/to/multi-agent-consensus \
+  "/consensus-run --target ./examples/streaming-audit --phases audit,verify"
+```
+
+Via the Python CLI (pipx users):
+
 ```bash
 consensus run --target ./your-streaming-project --config examples/streaming-audit/config.yaml
 ```
+
+## How to Validate
+
+This directory ships a **broken-by-design** `ChatViewModel.swift` so the
+consensus pipeline can be dogfooded end-to-end. A correct run must:
+
+1. **Audit phase FAILs** unanimously.
+   - Alpha's findings cite `ChatViewModel.swift` and the `+=` operator. In
+     this sample the bug lives around `handleAssistantMessage` (line ~103);
+     in the historical ILS iOS codebase it was line 926.
+   - Bravo or Lead additionally flags the `lastProcessedMessageIndex = 0`
+     reset inside `handleStreamEnd`.
+2. **Apply the fix.** Copy `ChatViewModel.swift.fixed` over
+   `ChatViewModel.swift` — the `.fixed` file is a human reference and is
+   NOT loaded by the sample.
+3. **Re-run.** Gate 2 (fix cycle 1) produces three unanimous PASS votes.
+4. **Verify phase** runs and passes unanimously.
+5. **Final state** shows `status: complete`.
+
+If Alpha PASSes on the broken sample, the answer is to fix the REAL prompt
+interpolation or the REAL agent system prompt — not the sample. See
+`plans/260420-1317-mac-plugin-conversion/functional-validation-plan.md`.
 
 ## Key Lesson
 
