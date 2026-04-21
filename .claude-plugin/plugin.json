@@ -1,0 +1,13 @@
+{
+  "name": "multi-agent-consensus",
+  "version": "0.2.0",
+  "description": "3-agent unanimous consensus validation with hard gates for Claude Code. Maps Lead/Alpha/Bravo roles to CC subagents, enforces unanimity at phase transitions, persists evidence per phase+role.",
+  "author": {
+    "name": "Nick Krzemienski",
+    "email": "nick@krzemienski.com"
+  },
+  "homepage": "https://github.com/krzemienski/multi-agent-consensus",
+  "repository": "https://github.com/krzemienski/multi-agent-consensus",
+  "license": "MIT",
+  "keywords": ["consensus", "validation", "multi-agent", "quality-assurance", "gates", "phase-pipeline"]
+}
