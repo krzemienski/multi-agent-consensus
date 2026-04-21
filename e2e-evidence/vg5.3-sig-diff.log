@@ -1,0 +1,15 @@
+# VG-5.3 Signature & SHA Drift vs ce87eae Baseline
+# Captured: 2026-04-21T14:12:22Z
+# HEAD SHA: c61e9e9152f737fd55bcfa47a37ac58797393c4b
+# Baseline SHA: ce87eae2681ea6302678d3171105f96641de5155
+
+## git diff --stat ce87eae..HEAD -- src/consensus/
+
+## full diff (expected empty)
+## END (empty above section = zero Python drift, NN-2 holds)
+
+## Current signatures vs baseline (should be identical)
+## END signatures diff (empty = zero signature drift)
+
+## Current SHA vs baseline
+## END SHA diff (empty = bit-identical Python)
