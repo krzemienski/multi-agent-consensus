@@ -1,0 +1,26 @@
+{
+  "role": "lead",
+  "outcome": "PASS",
+  "reasoning": "The post-fix ChatViewModel.swift is architecturally coherent and ships cleanly. Both snapshot-semantic assignments (lines 109, 118) honor the AssistantEvent/TextBlock contract declared at lines 13-26 (textBlock.text is AUTHORITATIVE/SNAPSHOT). The lastProcessedMessageIndex invariant documented at lines 52-55 now holds across the full stream lifecycle — start, deltas, end, and reconnect — because the buffer-replay reset is removed (line 141 is comment-only). All mutation sites remain inside @MainActor-safe sink closures bound in bindEventStream(), so the StreamingClient protocol contract (lines 165-170) is satisfied across all three publishers with no thread-safety regressions.",
+  "findings": [
+    "ChatViewModel.swift:109 — `messages[idx].text = event.textBlock.text` correctly assigns the authoritative snapshot; matches .fixed reference byte-for-byte",
+    "ChatViewModel.swift:118 — `fresh.text = event.textBlock.text` closes the latent second-chunk regression on the fresh-message path (bug only surfaced after first delta)",
+    "ChatViewModel.swift:141 — index reset removed; lastProcessedMessageIndex now monotonically preserved, closing the SSE-buffer replay vector on reconnect",
+    "ChatViewModel.swift:98-102 — monotonic guard (`event.textBlock.index >= lastProcessedMessageIndex`) remains consistent with removed reset; no call path in this file contradicts the invariant",
+    "ChatViewModel.swift:68-87 — all three StreamingClient publishers (assistantEvents, streamEnd, connectionState) routed through DispatchQueue.main, consistent with @MainActor class annotation; no threading regression",
+    "ChatViewModel.swift:147-160 — send()/handleError() paths do not mutate lastProcessedMessageIndex and use independent UUIDs for user/error messages, so no collision with server-assigned messageIds",
+    "Live file and ChatViewModel.swift.fixed are semantically identical in the fix regions (lines 90-142); no drift between reference and applied fix"
+  ],
+  "evidence_paths": [
+    "examples/streaming-audit/ChatViewModel.swift:109",
+    "examples/streaming-audit/ChatViewModel.swift:118",
+    "examples/streaming-audit/ChatViewModel.swift:141",
+    "examples/streaming-audit/ChatViewModel.swift:98",
+    "examples/streaming-audit/ChatViewModel.swift:46",
+    "examples/streaming-audit/ChatViewModel.swift:68",
+    "examples/streaming-audit/ChatViewModel.swift:165",
+    "examples/streaming-audit/ChatViewModel.swift.fixed:109"
+  ],
+  "duration_seconds": 180,
+  "voted_at": "2026-04-21T14:30:00Z"
+}

@@ -30,3 +30,4 @@ Thumbs.db
 
 # OMC session artifacts (not plugin code)
 .omc/
+.specs/scratchpad/

@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "/Users/nick/.local/bin/consensus", line 8, in <module>
+    sys.exit(cli())
+             ~~~^^
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/core.py", line 1406, in main
+    rv = self.invoke(ctx)
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/core.py", line 1873, in invoke
+    return _process_result(sub_ctx.command.invoke(sub_ctx))
+                           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/click/decorators.py", line 34, in new_func
+    return f(get_current_context(), *args, **kwargs)
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/consensus/cli.py", line 83, in run
+    orchestrator = PipelineOrchestrator.from_state_file(state_path, cfg)
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/consensus/orchestrator.py", line 84, in from_state_file
+    state = PipelineState.model_validate(state_data)
+  File "/Users/nick/.local/pipx/venvs/multi-agent-consensus/lib/python3.14/site-packages/pydantic/main.py", line 732, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<5 lines>...
+        by_name=by_name,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for PipelineState
+phases.0
+  Input should be a valid dictionary or instance of Phase [type=model_type, input_value='audit', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/model_type
+resume_exit=1

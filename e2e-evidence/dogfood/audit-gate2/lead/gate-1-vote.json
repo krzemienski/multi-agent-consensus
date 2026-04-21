@@ -1,0 +1,19 @@
+{
+  "role": "lead",
+  "outcome": "PASS",
+  "reasoning": "The fix applied at lines 109, 118, and 141 correctly honors the two architectural invariants documented in the file: (1) textBlock.text is an authoritative accumulated snapshot (assign, not append), and (2) lastProcessedMessageIndex must be preserved across stream-ends. Cross-component contracts (AssistantEvent snapshot semantics, StreamingClient protocol, @MainActor threading with DispatchQueue.main receivers, monotonic index guard) are all consistent and no regressions were introduced.",
+  "findings": [],
+  "evidence_paths": [
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:141",
+    "ChatViewModel.swift:13-14",
+    "ChatViewModel.swift:22-23",
+    "ChatViewModel.swift:52-54",
+    "ChatViewModel.swift:98-102",
+    "ChatViewModel.swift:127-130",
+    "ChatViewModel.swift:165-170"
+  ],
+  "duration_seconds": 45,
+  "voted_at": "2026-04-21T10:25:00Z"
+}

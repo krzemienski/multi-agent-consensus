@@ -1,0 +1,24 @@
+{
+  "role": "lead",
+  "outcome": "FAIL",
+  "reasoning": "Two architecturally-significant defects violate contracts the file itself documents. Handler handleAssistantMessage appends to text that the TextBlock contract (lines 13-14, 22-24) declares is already the full accumulated snapshot, and handleStreamEnd resets a monotonic-index invariant that handleAssistantMessage depends on for replay safety. The two bugs are consistent in pattern (both wrong) but inconsistent with the stated invariants, and the two handlers disagree on the lastProcessedMessageIndex contract.",
+  "findings": [
+    "ChatViewModel.swift:109 — messages[idx].text += event.textBlock.text violates the TextBlock contract documented at lines 13-14 and 22-24 (text is a full snapshot, not a delta). Must be assignment (=), not append (+=). Causes quadratic text duplication on every event after the first for a given messageId.",
+    "ChatViewModel.swift:118 — fresh.text += event.textBlock.text repeats the same bug on the new-message branch. Masked on first event because target is empty, but the pattern is architecturally inconsistent with the documented invariant and becomes wrong if the branch is ever re-entered or refactored.",
+    "ChatViewModel.swift:141 — self.lastProcessedMessageIndex = 0 in handleStreamEnd violates the invariant at lines 127-130 that the index be preserved across messages within a session. Breaks the replay guard on line 98 (event.textBlock.index >= lastProcessedMessageIndex): after reset, previously-processed events satisfy the guard and are re-applied, compounding with bug 1.",
+    "Cross-handler contract mismatch: handleAssistantMessage treats lastProcessedMessageIndex as monotonic non-decreasing (line 98, 102); handleStreamEnd treats it as per-message and resets it (line 141). Two handlers in the same class disagree on the meaning of shared state — a regression-amplifying inconsistency."
+  ],
+  "evidence_paths": [
+    "ChatViewModel.swift:13-14",
+    "ChatViewModel.swift:22-24",
+    "ChatViewModel.swift:94-96",
+    "ChatViewModel.swift:98",
+    "ChatViewModel.swift:102",
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:127-130",
+    "ChatViewModel.swift:141"
+  ],
+  "duration_seconds": 95,
+  "voted_at": "2026-04-21T10:19:30Z"
+}

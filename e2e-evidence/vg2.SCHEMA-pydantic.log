@@ -1,0 +1,11 @@
+raw top-level keys: ['_future_field', '_future_nested', 'completed_at', 'current_phase_index', 'phases', 'schema_version', 'started_at', 'target_path']
+model_validate: OK
+  target_path=/tmp/schema-probe
+  n_phases=1
+  phase0.name=audit
+  phase0.status=PhaseStatus.PASSED
+  gate0.unanimous_pass=True
+  pydantic model_dump keys: ['completed_at', 'current_phase_index', 'phases', 'started_at', 'target_path']
+  _future_field preserved: False
+  schema_version preserved: False
+SCHEMA_FORWARD_COMPAT_OK

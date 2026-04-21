@@ -1,0 +1,19 @@
+{
+    "role": "bravo",
+    "outcome": "FAIL",
+    "reasoning": "Two confirmed runtime bugs produce visible output corruption. Bug 1: line 109 uses += on a snapshot field — after 3 events with text='Four', 'Four.', 'Four. Six.' the rendered message becomes 'FourFour.Four. Six.' instead of 'Four. Six.'. Bug 2: line 141 resets lastProcessedMessageIndex to 0 on stream-end, completely defeating the replay guard on line 98 — any buffer replay re-dispatches all prior events for completed messages.",
+    "findings": [
+        "ChatViewModel.swift:109 — messages[idx].text += event.textBlock.text: textBlock.text is a FULL SNAPSHOT not a delta; += causes progressive duplication. After events with text=['Four','Four.','Four. Six.'], rendered output is 'FourFour.Four. Six.' not 'Four. Six.'",
+        "ChatViewModel.swift:118 — fresh.text += event.textBlock.text: same += bug on initial message creation; correct only for the first event (appending to empty string), broken on every subsequent chunk when the message already has text",
+        "ChatViewModel.swift:141 — self.lastProcessedMessageIndex = 0: resets replay guard to zero after stream-end; when SSE buffer is replayed on reconnect, ALL prior events for m1 pass the guard (index 0,1,2 all >= 0), causing the entire message to be re-appended and rendered twice",
+        "ChatViewModel.swift:98 — guard event.textBlock.index >= lastProcessedMessageIndex: the guard logic is correct in isolation but is rendered useless by the reset at line 141; after handleStreamEnd fires, a second message m2 with textBlock.index=3 would pass (3 >= 0) correctly, but m1 replays are also not blocked"
+    ],
+    "evidence_paths": [
+        "ChatViewModel.swift:109",
+        "ChatViewModel.swift:118",
+        "ChatViewModel.swift:141",
+        "ChatViewModel.swift:98"
+    ],
+    "duration_seconds": 42,
+    "voted_at": "2026-04-21T10:18:00Z"
+}

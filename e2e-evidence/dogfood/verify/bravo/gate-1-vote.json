@@ -1,0 +1,28 @@
+{
+  "role": "bravo",
+  "outcome": "PASS",
+  "reasoning": "Swift frontend parse succeeded with exit 0 (no syntax errors). Functional simulation of all three scenarios confirms: Scenario A — 'Four.' renders as 'Four.' not 'Four.Four.' because the assignment operator (=) is used at ChatViewModel.swift:109 and :118; Scenario B — replay guard holds after stream-end because lastProcessedMessageIndex is never reset to 0 inside handleStreamEnd (only appears in a comment at line 5 and initial declaration at line 55); Scenario C — sequential messages with ascending indices render independently without interference. One architectural note documented: the global lastProcessedMessageIndex across messageIds could drop index-1 events for a new message if a prior message consumed index 1, but this is pre-existing design behaviour not introduced by the fix, and the simulation confirms the current code handles this correctly when the SSE server assigns strictly increasing global indices.",
+  "findings": [
+    "ChatViewModel.swift:109 — `messages[idx].text = event.textBlock.text` (assignment, not +=): CORRECT",
+    "ChatViewModel.swift:118 — `fresh.text = event.textBlock.text` (assignment, not +=): CORRECT",
+    "ChatViewModel.swift handleStreamEnd (lines 131-142) — no `lastProcessedMessageIndex = 0` reset: CORRECT",
+    "grep '+= event.textBlock.text' → 0 matches: append bug fully eliminated",
+    "swift -frontend -parse ChatViewModel.swift → exit 0, no syntax errors",
+    "Python functional simulation: Scenario A 'Four.Four.' duplication eliminated — PASS",
+    "Python functional simulation: Scenario B replay guard holds across stream-end+reconnect — PASS",
+    "Python functional simulation: Scenario C sequential multi-message flow renders correctly — PASS",
+    "diff ChatViewModel.swift ChatViewModel.swift.fixed → exit 0, files are identical",
+    "Architectural note: global lastProcessedMessageIndex is shared across messageIds; if SSE server resets per-message indices to 1, new messages could be silently dropped — pre-existing design constraint, not a regression from this fix"
+  ],
+  "evidence_paths": [
+    "ChatViewModel.swift:109",
+    "ChatViewModel.swift:118",
+    "ChatViewModel.swift:131-142",
+    "command: swift -frontend -parse ChatViewModel.swift → EXIT:0",
+    "command: grep '+= event.textBlock.text' → 0 matches",
+    "command: diff ChatViewModel.swift ChatViewModel.swift.fixed → EXIT:0 (identical)",
+    "command: python3 functional simulation → all 3 scenarios PASS, EXIT:0"
+  ],
+  "duration_seconds": 42,
+  "voted_at": "2026-04-21T14:31:00Z"
+}

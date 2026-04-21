@@ -1,0 +1,16 @@
+Starting consensus pipeline for code-review
+Phases: explore
+Agents: Lead (opus), Alpha (sonnet), Bravo (sonnet)
+
+Consensus Pipeline: code-review
+Phases: explore
+Agents: Lead (opus), Alpha (sonnet), Bravo (sonnet)
+
+
+Phase: explore
+  Map the codebase, understand architecture, identify areas of concern
+  Max fix cycles: 3
+
+  Running gate check #1 (fix cycle 0)...
+09:00:39 [INFO] consensus.gate: Running gate check #1 for phase 'explore' (fix cycle 0)
+09:00:39 [ERROR] consensus.gate: Agent bravo failed: Replacement index 0 out of range for positional args tuple

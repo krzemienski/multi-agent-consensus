@@ -30,11 +30,29 @@ Built from catching a P2 streaming bug that a single-agent review explicitly app
 
 ## Install
 
+Two distribution channels. Pick one — they produce identical evidence on the
+same target.
+
+| Channel | Command | Use when |
+|---|---|---|
+| **Claude Code plugin** (primary) | `claude plugin marketplace add krzemienski/multi-agent-consensus` then `claude plugin install multi-agent-consensus@multi-agent-consensus` | You run Claude Code interactively. Native slash commands (`/consensus-run`, `/consensus-validate`, `/consensus-roles`, `/consensus-report`, `/consensus-show-config`), inherited auth, Task-tool agents. |
+| **Python CLI** (pipx) | `pipx install git+https://github.com/krzemienski/multi-agent-consensus.git` | You need non-interactive CI runs, or you don't want to depend on Claude Code. Same model prompts, same evidence schema. |
+
+Both require [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code)
+installed and authenticated. The plugin uses CC's Task tool natively; the
+Python CLI shells out to `claude --print` subprocesses.
+
+Dev-mode (local testing, no install):
+
 ```bash
-pip install multi-agent-consensus
+git clone https://github.com/krzemienski/multi-agent-consensus.git
+claude -p --plugin-dir ./multi-agent-consensus "/consensus-run --target ./my-project --phases audit"
 ```
 
-Requires [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and authenticated.
+### Uninstall
+
+- **Plugin**: `claude plugin uninstall multi-agent-consensus`
+- **Python CLI**: `pipx uninstall multi-agent-consensus`
 
 ## Quick Start
 
