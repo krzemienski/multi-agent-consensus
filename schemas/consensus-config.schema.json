@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/krzemienski/multi-agent-consensus/schemas/consensus-config.schema.json",
+  "title": "Consensus Pipeline Configuration",
+  "description": "Canonical configuration schema for the multi-agent-consensus framework. Single source of truth for both the Python YAML loader (src/consensus/config.py:ConsensusConfig) and the Claude Code plugin frontmatter loader (.claude/consensus.local.md). schema_version: 1 is a first-class invariant — every writer emits it, every reader asserts it, and unknown fields are tolerated for forward-compatibility.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "description": "Schema version. MUST be 1 for v0.2.0. Readers that encounter an unrecognized schema_version should refuse to load rather than guess."
+    },
+    "agents": {
+      "type": "object",
+      "description": "Per-role agent configuration. The three valid role names are lead, alpha, bravo. Matches src/consensus/config.py ConsensusConfig.lead/alpha/bravo fields on load.",
+      "additionalProperties": false,
+      "properties": {
+        "lead": { "$ref": "#/$defs/agent" },
+        "alpha": { "$ref": "#/$defs/agent" },
+        "bravo": { "$ref": "#/$defs/agent" }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "description": "Pipeline-level settings. Defaults match ConsensusConfig field defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "phases": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "default": ["explore", "audit", "fix", "verify"],
+          "description": "Ordered list of phase names to execute."
+        },
+        "max_fix_cycles": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "default": 3
+        },
+        "evidence_dir": {
+          "type": "string",
+          "default": ".consensus/evidence"
+        },
+        "state_file": {
+          "type": "string",
+          "default": ".consensus/state.json"
+        },
+        "parallel_agents": {
+          "type": "boolean",
+          "default": true,
+          "description": "When true, Lead/Alpha/Bravo are dispatched in parallel at each gate. When false, sequential (only recommended as a D6-FAIL fallback)."
+        },
+        "verbose": { "type": "boolean", "default": false }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "description": "Gate evaluation settings. require_unanimous: true is the iron rule — 2/3 does not PASS.",
+      "additionalProperties": false,
+      "properties": {
+        "require_unanimous": { "type": "boolean", "default": true },
+        "require_evidence": { "type": "boolean", "default": true }
+      }
+    },
+    "phase_descriptions": {
+      "type": "object",
+      "description": "Map of phase name → one-sentence description, surfaced in transcripts.",
+      "additionalProperties": { "type": "string" }
+    },
+    "phase_prompts": {
+      "type": "object",
+      "description": "Map of phase name → system-prompt template with {role} and {target} substitution markers.",
+      "additionalProperties": { "type": "string", "minLength": 10 }
+    }
+  },
+  "$defs": {
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Model tier name (opus, sonnet, haiku) or full model ID (claude-opus-4-7).",
+          "minLength": 1
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 3600,
+          "default": 300
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 2.0,
+          "default": 0.0
+        }
+      }
+    }
+  }
+}

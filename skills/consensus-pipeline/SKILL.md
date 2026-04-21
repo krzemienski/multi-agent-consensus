@@ -35,12 +35,15 @@ The skill is triggered by two slash commands:
 - `/consensus-run [--target PATH] [--phases P1,P2,...] [--resume]`
 - `/consensus-validate [--target PATH] [--phase PHASE]` — single-phase spot check
 
-Read configuration from `.claude/consensus.local.md` frontmatter. See
-`references/evidence-schema.md` for the schema. When `.claude/consensus.local.md`
-is absent, defaults match `src/consensus/config.py:ConsensusConfig` exactly —
-phases `["explore", "audit", "fix", "verify"]`, `max_fix_cycles: 3`,
-`parallel_agents: true`, `require_unanimous: true`, agents `lead:opus`, `alpha:sonnet`,
-`bravo:sonnet`.
+Read configuration from `.claude/consensus.local.md` frontmatter. The canonical
+JSON Schema for both the plugin frontmatter and the Python YAML loader lives at
+`schemas/consensus-config.schema.json` (draft 2020-12, `schema_version: 1`
+required). See `references/evidence-schema.md` for the manifest/vote/state
+schemas that consume this config. When `.claude/consensus.local.md` is absent,
+defaults match `src/consensus/config.py:ConsensusConfig` exactly — phases
+`["explore", "audit", "fix", "verify"]`, `max_fix_cycles: 3`,
+`parallel_agents: true`, `require_unanimous: true`, agents `lead:opus`,
+`alpha:sonnet`, `bravo:sonnet`.
 
 ## Pipeline Loop
 
@@ -155,6 +158,9 @@ renders a phase table identical to `orchestrator.py:230-277`. `/consensus-report
   `config.py:58-79` (explore, audit, fix, verify) and the substitution spec.
 - `references/role-invocation.md` — Task-primary mode vs CLI fallback mode, decision
   rules, and example invocations for each.
+- `schemas/consensus-config.schema.json` — canonical JSON Schema (draft 2020-12)
+  for the plugin frontmatter config AND the Python YAML loader. Single source
+  of truth; both loaders must agree. `schema_version: 1` is required.
 
 ### Example Files
 
