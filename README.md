@@ -2,6 +2,8 @@
 
 [![Featured in Agentic Development Blog — Post #2](https://img.shields.io/badge/Agentic%20Development%20Blog-Post%20%232-blue)](https://github.com/krzemienski/agentic-development-guide)
 
+🌐 **Live site:** [consensus.withagents.dev](https://consensus.withagents.dev)
+
 ## Related Post
 
 **Featured in the Agentic Development Blog series — Post #2: A Single AI Agent Said 'Looks Correct.' Three Agents Found the P2 Bug.**
@@ -207,7 +209,7 @@ Ensure Python 3.10+ and that `pyproject.toml` uses `setuptools.build_meta` as th
 The CLI entry point is `consensus`. Ensure the package is installed in your active environment: `pip install -e .`
 
 ### Agents disagree on everything
-The default quorum requires unanimous agreement (3/3). Lower the threshold with `--quorum 2` for majority voting, or adjust agent system prompts for less adversarial review.
+By design, the gate requires unanimous agreement (3/3) — there is no majority-vote escape hatch. If agents deadlock repeatedly, adjust agent system prompts for less adversarial review, or raise the issue to a human reviewer.
 
 ### Claude CLI errors during validation
 Each agent spawns a separate `claude --print` subprocess. Ensure the Claude CLI is installed and authenticated via `claude login`.
