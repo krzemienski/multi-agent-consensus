@@ -1,8 +1,13 @@
 # Multi-Agent Consensus
 
-[![Featured in Agentic Development Blog — Post #2](https://img.shields.io/badge/Agentic%20Development%20Blog-Post%20%232-blue)](https://github.com/krzemienski/agentic-development-guide)
+> 3-agent unanimous validation gate for Claude Code — Lead, Alpha, Bravo all vote PASS or the gate stays closed.
 
-🌐 **Live site:** [consensus.withagents.dev](https://consensus.withagents.dev)
+Live site: [consensus.withagents.dev](https://consensus.withagents.dev)
+Field journal entry: [withagents.dev/posts/post-02-multi-agent-consensus](https://withagents.dev/posts/post-02-multi-agent-consensus)
+
+---
+
+[![Featured in Agentic Development Blog — Post #2](https://img.shields.io/badge/Agentic%20Development%20Blog-Post%20%232-blue)](https://github.com/krzemienski/agentic-development-guide)
 
 ## Related Post
 
